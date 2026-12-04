@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PayNudge: get paid on time</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5f6;--surface:#fff;--ink:#12202b;--muted:#5d6b76;--line:#d9e1e5;--accent:#0b6e6e;--accent-ink:#fff;--late:#c2410c;--late-bg:#fdeee6;--ok:#16794c;--ok-bg:#e3f4ea;--wait:#8a5a00;--wait-bg:#fbf0d6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e171d;--surface:#16232c;--ink:#e8eef2;--muted:#93a3ae;--line:#26373f;--accent:#3cc2bd;--accent-ink:#06201f;--late:#ff9a68;--late-bg:#3a2217;--ok:#5fd39a;--ok-bg:#12301f;--wait:#f0c15a;--wait-bg:#33290f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e171d;--surface:#16232c;--ink:#e8eef2;--muted:#93a3ae;--line:#26373f;--accent:#3cc2bd;--accent-ink:#06201f;--late:#ff9a68;--late-bg:#3a2217;--ok:#5fd39a;--ok-bg:#12301f;--wait:#f0c15a;--wait-bg:#33290f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1,h2,.big{font-family:'Bricolage Grotesque',Figtree,sans-serif;letter-spacing:-.02em}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.brand{font:800 22px 'Bricolage Grotesque',sans-serif}
+.brand span{color:var(--accent)}
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.big{font-size:clamp(34px,9vw,52px);font-weight:800;line-height:1.05;margin:0}
+.big.late{color:var(--late)}
+.hero p{margin:6px 0 0;color:var(--muted)}
+.stats{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.stat{flex:1;min-width:130px;border-top:2px solid var(--line);padding-top:8px}
+.stat b{display:block;font-size:20px}
+.stat small{color:var(--muted)}
+h2{font-size:20px;margin:28px 0 10px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+form .full{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button,.btn{font:600 15px Figtree,sans-serif;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 14px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-block}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.preview{grid-column:1/-1;color:var(--muted);font-size:14px}
+.inv{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--wait);border-radius:10px;padding:14px;margin-bottom:10px}
+.inv.overdue{border-left-color:var(--late)}.inv.paid{border-left-color:var(--ok);opacity:.8}
+.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.amt{font:800 20px 'Bricolage Grotesque',sans-serif}
+.tag{font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px}
+.tag.overdue{background:var(--late-bg);color:var(--late)}.tag.pending{background:var(--wait-bg);color:var(--wait)}.tag.paid{background:var(--ok-bg);color:var(--ok)}
+.meta{color:var(--muted);font-size:14px;margin:2px 0 10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.empty{text-align:center;color:var(--muted);padding:26px}
+.note{font-size:13px;color:var(--muted);margin-top:30px}
+@media(max-width:520px){form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">Pay<span>Nudge</span></div><button id="theme" type="button" aria-label="Toggle theme">Theme</button></header>
+
+<section class="hero" id="hero"></section>
+
+<h2>Add an invoice</h2>
+<div class="panel">
+<form id="f">
+<label>Client name<input id="client" required></label>
+<label>Client WhatsApp number<input id="phone" inputmode="tel" placeholder="98765 43210"></label>
+<label class="full">What was it for?<input id="desc" placeholder="Logo design, 3 reels, website"></label>
+<label>Amount before GST (₹)<input id="amount" type="number" min="1" step="any" required></label>
+<label>Due date<input id="due" type="date" required></label>
+<label>GST<select id="gst"><option value="0">No GST</option><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option></select></label>
+<label>TDS deducted by client<select id="tds"><option value="0">None</option><option value="1">1%</option><option value="2">2%</option><option value="10">10%</option></select></label>
+<div class="preview" id="prev"></div>
+<button class="primary full" type="submit">Save invoice</button>
+</form>
+</div>
+
+<h2>Your invoices</h2>
+<div id="list"></div>
+
+<h2>Your payment details</h2>
+<div class="panel">
+<form id="s">
+<label>Your name or business<input id="sname"></label>
+<label>Your UPI ID<input id="supi" placeholder="name@okhdfc"></label>
+<label class="full">Reminder tone<select id="stone"><option value="friendly">Friendly</option><option value="firm">Firm</option></select></label>
+<button class="full" type="submit">Save details</button>
+</form>
+</div>
+<p class="note">Everything is saved in this browser only. Reminders open WhatsApp with the message filled in, and you press send.</p>
+</main>
+
+<script>
+const KEY='paynudge:v1';
+let S={invoices:[],settings:{name:'',upi:'',tone:'friendly'}};
+try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+const total=i=>Math.round((i.amount*(1+i.gst/100)-i.amount*i.tds/100)*100)/100;
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const days=i=>Math.round((today()-new Date(i.due+'T00:00:00'))/864e5);
+const status=i=>i.paid?'paid':days(i)>0?'overdue':'pending';
+const fmtD=s=>new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+let delId=null;
+
+function msg(i){
+  const t=total(i),s=S.settings,upi=s.upi?` UPI: ${s.upi}.`:'';
+  if(s.tone==='firm')return `Hi ${i.client}, invoice ${i.no} for ${inr(t)} is ${Math.max(days(i),0)} days overdue (due ${fmtD(i.due)}). Please pay today.${upi} Share the screenshot once done. Thanks, ${s.name}`;
+  return `Hi ${i.client}, hope you’re doing well! A gentle reminder that invoice ${i.no} for ${inr(t)}${i.desc?' ('+i.desc+')':''} was due on ${fmtD(i.due)}.${upi} Thank you! ${s.name}`;
+}
+function waLink(i){
+  let p=(i.phone||'').replace(/\D/g,'');if(p.length===10)p='91'+p;
+  return `https://wa.me/${p}?text=${encodeURIComponent(msg(i))}`;
+}
+function render(){
+  const open=S.invoices.filter(i=>!i.paid),late=open.filter(i=>status(i)==='overdue');
+  const sum=a=>a.reduce((x,i)=>x+total(i),0);
+  const m=new Date().getMonth(),paidM=S.invoices.filter(i=>i.paid&&new Date(i.paidOn).getMonth()===m);
+  $('hero').innerHTML=late.length
+    ?`<p class="big late">${inr(sum(late))}</p><p>is overdue from ${new Set(late.map(i=>i.client)).size} client(s). Send a reminder below.</p>`
+    :`<p class="big">${inr(sum(open))}</p><p>${open.length?'is waiting to come in. Nothing is overdue.':'Add your first invoice to start tracking payments.'}</p>`;
+  $('hero').innerHTML+=`<div class="stats"><div class="stat"><b>${open.length}</b><small>unpaid invoices</small></div><div class="stat"><b>${late.length}</b><small>overdue</small></div><div class="stat"><b>${inr(sum(paidM))}</b><small>received this month</small></div></div>`;
+  const order={overdue:0,pending:1,paid:2};
+  const L=[...S.invoices].sort((a,b)=>order[status(a)]-order[status(b)]||a.due.localeCompare(b.due));
+  $('list').innerHTML=L.length?L.map(i=>{const st=status(i),d=days(i);
+    const label=st==='paid'?'Paid':st==='overdue'?`${d} day${d>1?'s':''} late`:d===0?'Due today':`Due in ${-d} days`;
+    return `<div class="inv ${st}"><div class="row"><strong>${esc(i.client)}</strong><span class="tag ${st}">${label}</span></div>
+    <div class="row"><span class="meta">${esc(i.no)}${i.desc?' · '+esc(i.desc):''} · due ${fmtD(i.due)}</span><span class="amt">${inr(total(i))}</span></div>
+    <div class="acts">${st!=='paid'?`<a class="btn primary" href="${waLink(i)}" target="_blank" rel="noopener">Remind on WhatsApp</a><button data-a="paid" data-id="${i.id}">Mark paid</button>`:''}
+    <button data-a="del" data-id="${i.id}">${delId===i.id?'Tap again to delete':'Delete'}</button></div></div>`}).join('')
+    :'<div class="empty">No invoices yet. Add one above and it will show up here.</div>';
+}
+function preview(){
+  const a=+$('amount').value||0,g=+$('gst').value,t=+$('tds').value;
+  $('prev').textContent=a?`GST ${inr(a*g/100)}, TDS ${inr(a*t/100)}. Client pays you ${inr(a*(1+g/100)-a*t/100)}.`:'';
+}
+['amount','gst','tds'].forEach(k=>$(k).addEventListener('input',preview));
+const dd=new Date();dd.setDate(dd.getDate()+15);$('due').value=dd.toISOString().slice(0,10);
+$('f').addEventListener('submit',e=>{e.preventDefault();
+  S.invoices.push({id:Date.now(),no:'INV-'+String(S.invoices.length+1).padStart(3,'0'),client:$('client').value.trim(),phone:$('phone').value,desc:$('desc').value.trim(),amount:+$('amount').value,gst:+$('gst').value,tds:+$('tds').value,due:$('due').value,paid:false});
+  save();e.target.reset();$('gst').value='18';$('due').value=dd.toISOString().slice(0,10);preview();render();
+});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=+b.dataset.id;
+  if(b.dataset.a==='paid'){const i=S.invoices.find(x=>x.id===id);i.paid=true;i.paidOn=new Date().toISOString();save()}
+  if(b.dataset.a==='del'){if(delId===id){S.invoices=S.invoices.filter(x=>x.id!==id);delId=null;save()}else delId=id}
+  render();
+});
+$('sname').value=S.settings.name;$('supi').value=S.settings.upi;$('stone').value=S.settings.tone;
+$('s').addEventListener('submit',e=>{e.preventDefault();S.settings={name:$('sname').value.trim(),upi:$('supi').value.trim(),tone:$('stone').value};save();render();});
+$('theme').addEventListener('click',()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark'});
+render();
+</script>
+</body>
+</html>
